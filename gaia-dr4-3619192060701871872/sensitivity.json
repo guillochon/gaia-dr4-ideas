@@ -1,0 +1,21 @@
+{
+  "n": 4000,
+  "straight_line_ly": 2.027808992669908,
+  "potential_ly": 2.3296697277523206,
+  "disc_x0.8": {
+    "median_ly": 2.2739941752802073,
+    "median_shift_vs_potential_ly": -0.05565015535309392
+  },
+  "disc_x1.2": {
+    "median_ly": 2.3853353773169164,
+    "median_shift_vs_potential_ly": 0.05572534348674796
+  },
+  "plus_clouds": {
+    "median_ly": 2.338479794832529,
+    "median_shift_vs_potential_ly": 0.008864911966391276
+  },
+  "plus_clouds_x3": {
+    "median_ly": 2.3563465909990193,
+    "median_shift_vs_potential_ly": 0.026778810874590553
+  }
+}

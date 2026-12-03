@@ -1,0 +1,87 @@
+{
+  "n_stars": 190751,
+  "target_perihelion_Myr": 1.4454,
+  "max_shift_ly_if_1Msun": 0.00294,
+  "closest": [
+    {
+      "source_id": 2095356080905937280,
+      "b_pc": 0.146,
+      "t_Myr": 1.287,
+      "v_rel_kms": 40.6,
+      "G": 13.81,
+      "shift_at_perihelion_ly_if_1Msun": 0.000767
+    },
+    {
+      "source_id": 1173375929872784256,
+      "b_pc": 0.242,
+      "t_Myr": 0.468,
+      "v_rel_kms": 39.5,
+      "G": 14.82,
+      "shift_at_perihelion_ly_if_1Msun": 0.00294
+    },
+    {
+      "source_id": 2591780426882074368,
+      "b_pc": 0.298,
+      "t_Myr": 1.278,
+      "v_rel_kms": 56.9,
+      "G": 10.46,
+      "shift_at_perihelion_ly_if_1Msun": 0.000284
+    },
+    {
+      "source_id": 3523699441470095104,
+      "b_pc": 0.424,
+      "t_Myr": 0.692,
+      "v_rel_kms": 35.4,
+      "G": 7.62,
+      "shift_at_perihelion_ly_if_1Msun": 0.00144
+    },
+    {
+      "source_id": 2180990925567828480,
+      "b_pc": 0.467,
+      "t_Myr": 0.787,
+      "v_rel_kms": 107.8,
+      "G": 13.4,
+      "shift_at_perihelion_ly_if_1Msun": 0.000375
+    },
+    {
+      "source_id": 1602339739930836608,
+      "b_pc": 0.499,
+      "t_Myr": 0.463,
+      "v_rel_kms": 133.6,
+      "G": 15.95,
+      "shift_at_perihelion_ly_if_1Msun": 0.000422
+    },
+    {
+      "source_id": 6723133829984061568,
+      "b_pc": 0.613,
+      "t_Myr": 1.294,
+      "v_rel_kms": 42.4,
+      "G": 13.94,
+      "shift_at_perihelion_ly_if_1Msun": 0.000167
+    },
+    {
+      "source_id": 4251979763028938880,
+      "b_pc": 0.729,
+      "t_Myr": 1.456,
+      "v_rel_kms": 31.9,
+      "G": 14.31,
+      "shift_at_perihelion_ly_if_1Msun": 0.0
+    },
+    {
+      "source_id": 635066513066103168,
+      "b_pc": 0.737,
+      "t_Myr": 1.291,
+      "v_rel_kms": 39.6,
+      "G": 13.34,
+      "shift_at_perihelion_ly_if_1Msun": 0.000152
+    },
+    {
+      "source_id": 3915627198778363264,
+      "b_pc": 0.778,
+      "t_Myr": 0.762,
+      "v_rel_kms": 44.6,
+      "G": 9.96,
+      "shift_at_perihelion_ly_if_1Msun": 0.000566
+    }
+  ]
+}
