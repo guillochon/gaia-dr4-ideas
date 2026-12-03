@@ -11,7 +11,7 @@ It started from one star, **Gaia DR4 3619192060701871872**. That M dwarf is now 
 | folder | what is in it |
 |---|---|
 | [`gaia-dr4-3619192060701871872/`](gaia-dr4-3619192060701871872/) | the original star. Data fetch, Monte Carlo (`simulate.py`), 4-panel figure (`plot.py`), neighbour and perturber checks, sensitivity to the Galactic potential and molecular clouds. |
-| [`gaia-dr4-1132123559268892288/`](gaia-dr4-1132123559268892288/) | the same 4-panel analysis for the closest *new* candidate in the 300 pc survey: 1.3 ly in 2.6 Myr, with a large model uncertainty |
+| [`gaia-dr4-1132123559268892288/`](gaia-dr4-1132123559268892288/) | the same 4-panel analysis for the closest pass that only appears once the survey reaches 300 pc: 1.3 ly in 2.6 Myr, with a large model uncertainty. Already in Bailer-Jones 2022 (0.90 pc), flagged there as a known binary |
 | [`encounters-100pc/`](encounters-100pc/) | survey of all 190,751 DR4 stars within 100 pc that have a radial velocity: ranking, top-10 Monte Carlo, "all known effects" model (`effects.py`), error budget, comparison with published catalogs (`catalog_check.md`) |
 | [`encounters-300pc/`](encounters-300pc/) | the survey extended to 300 pc (3,400 candidates after a server-side prefilter), with the same top-10 analysis and a cross-check against the catalogs |
 
@@ -41,7 +41,7 @@ Every encounter is computed three ways. Each Monte Carlo draw samples the full 6
 - Among DR4 stars within 100 pc, it is the third-closest future pass after Gliese 710 and LSPM J2146+3813.
 - It is the closest pass not in any published catalog. DR3 measured its astrometry but not its radial velocity, so it could not have been found before DR4.
 
-**Within 300 pc** it ranks 6th. Five of the top ten are new stars 100–210 pc away that arrive in 2–9 Myr.
+**Within 300 pc** it ranks 6th. Five of the top ten are stars 100–210 pc away, beyond the 100 pc survey, that arrive in 2–9 Myr. Three of them are already in published catalogs; 526024298511536640 and 4480158353016525056 are not.
 - For these long trips the Galactic tide changes the result by several light years. The remaining uncertainty is dominated by the Galaxy model, not by Gaia.
 - Two of them disagree with published integrations; see [`encounters-300pc/README.md`](encounters-300pc/README.md).
 

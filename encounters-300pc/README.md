@@ -64,7 +64,7 @@ The straight-line and Galactic-potential columns are for the nominal (published)
 
 ### What changes going out to 300 pc
 
-- **Five of the ten are new.** They are all 100–210 pc away now and take 2–9 Myr to arrive.
+- **Five of the ten were not in the 100 pc list.** They are all 100–210 pc away now and take 2–9 Myr to arrive. Three are already published: 1132… (BJ22), LAMOST J0455+1144 (BJ22, BB22) and UCAC4 869-006293 (BJ18). Only 526… and 4480… appear in no catalog (see below).
 - **The target drops from 3rd to 6th place**, but it is still the closest pass *found only in DR4*: it is the only top-10 star without a DR3 radial velocity.
 - **The four longest trips are uncertain.** For 1132…, UCAC4 869, 526… and 4480…:
   - The Galactic tide changes the answer by several light years. Under straight-line motion they would miss by 3–14 ly.
