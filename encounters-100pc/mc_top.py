@@ -23,6 +23,7 @@ sys.path.insert(0, str(HERE.parent / "gaia-dr4-3619192060701871872"))
 import simulate as S  # noqa: E402
 from fetch import query  # noqa: E402
 from rank import simbad_names  # noqa: E402
+import parallel as P  # noqa: E402
 
 TOP = 10
 N_LIN, N_GAL = 50_000, 5_000
@@ -62,7 +63,7 @@ def main():
         tl, pl, _ = S.linear_perihelion(x - xs, v - vs)
         t_end = abs(float(r["t_gal_Myr"])) * 1.4 + 0.05
         dt = min(0.002, t_end / 2000)
-        tg, pg, _ = S.galaxy_perihelion(x[:N_GAL], v[:N_GAL], xs, vs, t_end=t_end, dt=dt, backward=PAST)
+        tg, pg, _ = P.galaxy_perihelion_par(x[:N_GAL], v[:N_GAL], xs, vs, t_end=t_end, dt=dt, backward=PAST)
         dl, dg = np.linalg.norm(pl, axis=1) * S.PC_LY, np.linalg.norm(pg, axis=1) * S.PC_LY
         arrays[f"{sid}_d_lin"], arrays[f"{sid}_d_gal"] = dl, dg
         arrays[f"{sid}_t_lin"], arrays[f"{sid}_t_gal"] = tl, tg

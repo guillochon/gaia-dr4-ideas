@@ -21,10 +21,7 @@ def token() -> str:
     sys.exit("GAIA_AIP not set")
 
 
-def query(adql: str, queue: str = "2h"):
-    sess = requests.Session()
-    sess.headers["Authorization"] = "Token " + token()
-    svc = pyvo.dal.TAPService("https://gaia.aip.de/tap", session=sess)
+def _run(svc, adql, queue):
     job = svc.submit_job(adql, language="ADQL", maxrec=svc.hardlimit, queue=queue)
     try:
         job.run()
@@ -36,6 +33,22 @@ def query(adql: str, queue: str = "2h"):
             job.delete()
         except Exception:
             pass
+
+
+def query(adql: str, queue: str = "2h", tries: int = 5):
+    """Run an async ADQL job. A busy service answers 502/503/504 at any step; then the whole
+    job is resubmitted after a growing wait."""
+    import time
+    sess = requests.Session()
+    sess.headers["Authorization"] = "Token " + token()
+    svc = pyvo.dal.TAPService("https://gaia.aip.de/tap", session=sess)
+    for k in range(tries):
+        try:
+            return _run(svc, adql, queue)
+        except pyvo.dal.DALServiceError as e:
+            if k == tries - 1 or not any(c in str(e) for c in ("502", "503", "504")):
+                raise
+            time.sleep(20 * (k + 1))
 
 
 if __name__ == "__main__":

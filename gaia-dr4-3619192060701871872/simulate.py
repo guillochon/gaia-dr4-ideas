@@ -191,15 +191,16 @@ def main():
     idx = np.arange(N_GALAXY)                         # same draws as the first N_GALAXY linear ones
     vrel = np.median(np.linalg.norm(v - vs, axis=1))                # pc/Myr
     t_end = max(3.5, float(np.percentile(t_lin, 99.5)) * 1.4 + 0.1)
-    t_gal, p_gal, dv_gal, (track_t, track_d) = galaxy_perihelion(
+    import parallel as P
+    t_gal, p_gal, dv_gal, (track_t, track_d) = P.galaxy_perihelion_par(
         x[idx], v[idx], xs, vs, t_end=t_end, track_n=300, track_every=max(1, round(5 * 34.4 / vrel)))
 
     # third model: every known source of uncertainty (separate RNG so the runs above are unchanged)
     sys.path.insert(0, str(HERE.parent / "encounters-100pc"))
     import effects
     t_full_end = float(np.percentile(t_gal, 97.5)) * 1.35 + 0.05
-    _, t_full, p_full, ex = effects.perihelia(row, N_FULL, np.random.default_rng(SEED + 11), t_full_end, full=True,
-                                              track_n=300, track_every=max(1, round(5 * 34.4 / vrel)))
+    _, t_full, p_full, ex = P.perihelia_par(row, N_FULL, SEED + 11, t_full_end, full=True,
+                                            track_n=300, track_every=max(1, round(5 * 34.4 / vrel)))
 
     e1, e2, e3 = bplane_basis((v - vs).mean(0), xs)
     np.savez_compressed(

@@ -17,6 +17,7 @@ from astropy.table import Table
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / "gaia-dr4-3619192060701871872"))
 import simulate as S  # noqa: E402
+import parallel as P  # noqa: E402
 
 CAND_PC = 3.0      # straight-line perihelion cut for the potential integration
 T_MAX = 15.0       # Myr; beyond this neither model is meant to be trusted
@@ -46,7 +47,7 @@ def main():
         if not len(idx):
             continue
         t_end = min(T_MAX, df.t_lin_Myr.abs().iloc[idx].max() * 1.3 + 0.2)
-        tg, pg, _ = S.galaxy_perihelion(x[idx], v[idx], xs, vs, t_end=t_end, backward=backward)
+        tg, pg, _ = P.galaxy_perihelion_par(x[idx], v[idx], xs, vs, t_end=t_end, backward=backward)
         df.loc[df.index[idx], "t_gal_Myr"] = tg
         df.loc[df.index[idx], "d_gal_pc"] = np.linalg.norm(pg, axis=1)
         print(f"{'past' if backward else 'future'}: integrated {len(idx)} stars to {t_end:.2f} Myr")

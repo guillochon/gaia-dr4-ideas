@@ -17,6 +17,7 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / "gaia-dr4-3619192060701871872"))
 import simulate as S  # noqa: E402
 from fetch import query  # noqa: E402
+import parallel as P  # noqa: E402
 
 STARS = {2996171698248699904: ("zeta Lep", None), 5557271829408912896: ("nu Pup", None),
          2896572746685604480: ("zeta CMa (Furud)", None), 2884917717270728064: ("theta Col", (45.30, 1.78))}
@@ -46,7 +47,7 @@ def main():
         x, v, xs, vs = S.galactocentric(s)
         tl, pl, _ = S.linear_perihelion(x - xs, v - vs)
         t_end = abs(float(np.median(tl))) * 1.8 + 0.5
-        tg, pg, _ = S.galaxy_perihelion(x, v, xs, vs, t_end=t_end, dt=0.002, backward=True)
+        tg, pg, _ = P.galaxy_perihelion_par(x, v, xs, vs, t_end=t_end, dt=0.002, backward=True)
         rec = {"source_id": sid, "name": name, "rv_source": "XHIP" if rv_sub else "Gaia DR4",
                "dist_pc": round(1000 / float(row["parallax"]), 2),
                "d_lin_pc": q(np.linalg.norm(pl, axis=1)), "t_lin_Myr": q(tl),

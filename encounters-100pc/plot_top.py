@@ -33,8 +33,11 @@ SHORT = {"LAMOST J045521.42+114441.2": "LAMOST J0455+1144", "HD 168442": "Gliese
 
 
 def label(r):
-    if r["name"] and not r["name"].startswith("Gaia DR3"):
+    if r["name"] and not r["name"].startswith("Gaia DR"):
         return SHORT.get(r["name"], r["name"].replace("NAME ", ""))
+    if r["name"] and r["name"].startswith("Gaia DR2") or int(r["source_id"]) < 0:   # no DR4 id: keep the catalog's
+        rel, s = r["name"].split()[1], r["name"].split()[-1]
+        return f"Gaia {rel} {s[:4]}…{s[-4:]}"
     s = str(r["source_id"])
     return f"Gaia DR4 {s[:4]}…{s[-4:]}"
 
@@ -100,7 +103,11 @@ OFFS = {"Proxima Cen": (8, 4), "Ross 248": (8, -10), "MCC 869": (8, 2), "Barnard
         "UCAC4 470-061234": (-2, -26), "Gaia DR4 4312…6464": (-8, 4)}
 if LIMIT_PC == "300" and not PAST:
     OFFS.update({"UCAC4 464-006057": (-8, 8), "LAMOST J0455+1144": (8, -13), "Ross 248": (8, 10), "UCAC4 869-006293": (-6, 13)})
-if LIMIT_PC == "300" and PAST:
+if (DIR / "lit_ranked.ecsv").exists():          # literature-RV supplement
+    OFFS.update({"Gaia DR4 3600…8080": (-8, 5), "Gaia DR4 3372…3392": (8, -5), "Gaia DR4 2184…0560": (-8, -9),
+                 "UCAC4 131-156178": (8, -9), "Gaia DR2 4977…1776": (-8, 7), "θ Col": (8, -8),
+                 "Gaia DR4 3218…4064": (-8, -3)})
+elif LIMIT_PC == "300" and PAST:
     OFFS.update({"UPM J1121-5549": (-8, 4), "UCAC4 213-008644": (-8, -6), "UCAC2 21925028": (-8, 8),
                  "BD-21 1529": (-8, 3), "TYC 1662-1962-1": (-8, -4), "Gaia DR4 2773…0192": (-8, 0)})
 for r in rec:
@@ -124,10 +131,13 @@ ax2.minorticks_off()
 ax2.set_ylabel("closest approach (light years)")
 
 # titles and legend
-fig.text(0.015, 0.955, "The ten closest " + ("past" if PAST else "future") + " passes of the Sun in Gaia DR4", fontsize=14, fontweight="bold")
-fig.text(0.015, 0.880, f"Stars now within {LIMIT_PC} pc with a DR4 radial velocity, after astrometric and RV quality cuts. "
-         "Monte Carlo over each star's full astrometric covariance and RV error.\n"
-         "'All known effects' adds Gaia systematics, gravitational redshift, potential uncertainty, molecular clouds, "
+SUPP = (DIR / "lit_ranked.ecsv").exists()          # the literature-RV supplement
+fig.text(0.015, 0.955, "The ten closest " + ("past" if PAST else "future") + " passes of the Sun"
+         + (": stars without a usable DR4 radial velocity" if SUPP else " in Gaia DR4"), fontsize=14, fontweight="bold")
+fig.text(0.015, 0.880, (f"Stars within {LIMIT_PC} pc that the DR4 survey misses, with a literature RV (SIMBAD) and DR4 or older astrometry. "
+         if SUPP else f"Stars now within {LIMIT_PC} pc with a DR4 radial velocity, after astrometric and RV quality cuts. ")
+         + "Monte Carlo over each star's full astrometric covariance and RV error.\n"
+         + "'All known effects' adds Gaia systematics, gravitational redshift, potential uncertainty, molecular clouds, "
          "field-star encounters and the Sun's gravity.", fontsize=9.5, color=INK2)
 ax1.set_title("Closest approach  (bars: 68% thick, 95% thin)", loc="left", fontsize=10.5, pad=24)
 ax1.plot([], [], "o-", color=BLUE, lw=3, ms=5, label="straight line")

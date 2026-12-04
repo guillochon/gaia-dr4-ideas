@@ -158,7 +158,7 @@ That project (Hipparcos/XHIP data, a simple flat-rotation-curve Galaxy) looked f
 
 ## Caveats
 
-- **Completeness.** The survey only sees stars that are within 300 pc *now* and have a DR4 RV with S/N ≥ 10. A star 300 pc away moving at 50 km/s takes about 6 Myr to arrive, so beyond about 5 Myr the list is increasingly incomplete. Faint M dwarfs at 200–300 pc mostly lack good RVs.
+- **Completeness.** The survey only sees stars that are within 300 pc *now* and have a DR4 RV with S/N ≥ 10. Stars without one, or with binary-like astrometry, are covered with literature RVs in [`../encounters-lit-rv`](../encounters-lit-rv/README.md) (e.g. Scholz's Star, HD 7977). A star 300 pc away moving at 50 km/s takes about 6 Myr to arrive, so beyond about 5 Myr the list is increasingly incomplete. Faint M dwarfs at 200–300 pc mostly lack good RVs.
 - **Binaries.** Orbital motion of an unresolved companion biases the measured velocity. The RUWE cut removes the worst cases, but not all. BJ22 flags 1132… as a known binary.
 - **The Sun is not pulled by the listed stars themselves.** Each draw's Sun feels the Galaxy, the clouds and random field-star kicks, but not the specific stars in this table. The largest such effect is Gliese 710's pass at 1.28 Myr. It changes the Sun's velocity by about 2Gm/(bv) ≈ 7 m/s, which moves the Sun by about 0.03 ly by the time of the 1132… pass (2.6 Myr) and about 0.2 ly by the time of the 526… pass (9 Myr). Both are small against those stars' uncertainties. The star's own mass is also left out of the two-body focusing term, which is itself negligible.
 - **Not modelled:** the bar and spiral arms (a time-dependent, non-axisymmetric Galaxy), stellar mass loss, and clouds beyond the ten largest nearby complexes.

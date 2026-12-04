@@ -13,7 +13,8 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / "gaia-dr4-3619192060701871872"))
-from fetch import query  # noqa: E402
+import parallel as P  # noqa: E402
+from astropy.table import vstack  # noqa: E402
 
 PLX_MIN = 1000 / 300
 adql = f"""
@@ -25,6 +26,8 @@ WHERE parallax > {PLX_MIN} AND radial_velocity IS NOT NULL
   AND ABS((1000.0 / parallax) * radial_velocity
       / (POWER(4.74047 * pm / parallax, 2) + POWER(radial_velocity, 2))) < 20.45
 """
-t = query(adql, queue="2h")
+# eight RA slices run at once on the server
+edges = range(0, 361, 45)
+t = vstack(P.query_many([adql + f"  AND ra >= {a} AND ra < {b}" for a, b in zip(edges, edges[1:])], queue="2h"))
 t.write(HERE / "prefilter_300pc.ecsv", format="ascii.ecsv", overwrite=True)
 print(len(t), "rows")

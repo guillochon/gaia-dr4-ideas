@@ -24,12 +24,17 @@ def simbad_names(ids):
     (DR4 source_ids of these stars are their DR3 ids)."""
     import pyvo
     svc = pyvo.dal.TAPService("https://simbad.harvard.edu/simbad/sim-tap")
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(chunk):
+        lst = ",".join(f"'Gaia DR3 {x}'" for x in chunk)
+        return svc.search(f"SELECT b.main_id, i.id FROM ident i JOIN basic b ON b.oid = i.oidref WHERE i.id IN ({lst})").to_table()
+
     out = {}
-    for i in range(0, len(ids), 200):
-        lst = ",".join(f"'Gaia DR3 {x}'" for x in ids[i:i + 200])
-        r = svc.search(f"SELECT b.main_id, i.id FROM ident i JOIN basic b ON b.oid = i.oidref WHERE i.id IN ({lst})")
-        for row in r.to_table():
-            out[int(str(row["id"]).split()[-1])] = " ".join(str(row["main_id"]).split())
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        for tab in ex.map(one, [ids[i:i + 200] for i in range(0, len(ids), 200)]):
+            for row in tab:
+                out[int(str(row["id"]).split()[-1])] = " ".join(str(row["main_id"]).split())
     return out
 
 

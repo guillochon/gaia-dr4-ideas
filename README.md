@@ -13,6 +13,7 @@ It started from one star, **Gaia DR4 3619192060701871872**. That M dwarf is now 
 | [`gaia-dr4-3619192060701871872/`](gaia-dr4-3619192060701871872/) | the original star. Data fetch, Monte Carlo (`simulate.py`), 4-panel figure (`plot.py`), neighbour and perturber checks, sensitivity to the Galactic potential and molecular clouds. |
 | [`gaia-dr4-1132123559268892288/`](gaia-dr4-1132123559268892288/) | the same 4-panel analysis for the closest pass that only appears once the survey reaches 300 pc: 1.3 ly in 2.6 Myr, with a large model uncertainty. Already in Bailer-Jones 2022 (0.90 pc), flagged there as a known binary |
 | [`encounters-100pc/`](encounters-100pc/) | survey of all 190,751 DR4 stars within 100 pc that have a radial velocity: ranking, top-10 Monte Carlo, "all known effects" model (`effects.py`), error budget, comparison with published catalogs (`catalog_check.md`) |
+| [`encounters-lit-rv/`](encounters-lit-rv/) | stars the DR4 surveys miss (no usable DR4 radial velocity, or a binary's RUWE), using literature RVs from SIMBAD, checked against VizieR; future and past top 10 |
 | [`encounters-300pc/`](encounters-300pc/) | the survey extended to 300 pc (3,400 candidates after a server-side prefilter), with the same top-10 analysis and a cross-check against the catalogs, for future and past passes |
 
 Each folder has its own README with the method details and results tables.
@@ -53,6 +54,11 @@ Every encounter is computed three ways. Each Monte Carlo draw samples the full 6
 - HD 32816 (an A0 star now 249 pc away, 1.6 ± 1.4 ly 5.2 Myr ago) and Gaia DR4 2773250629157880192 (2.5 ± 3.4 ly 8.4 Myr ago) are in no catalog. Both would miss by 13–17 ly in a straight line, so they depend entirely on the Galactic tide model.
 - Eight of the ten past passes are in Bailer-Jones 2018 or 2022, and agree for the short trips.
 - Of the bright stars in the sky-color-history list, only ζ Lep (1.27 pc, 820 kyr ago) has good enough DR4 data to be in the survey; it agrees with that list. θ Col has no DR4 radial velocity; with its Hipparcos-era RV our potential puts it at 0.97 pc 5.1 Myr ago.
+
+**Stars without a usable DR4 radial velocity** ([details](encounters-lit-rv/README.md)). The DR4 surveys need a DR4 RV and RUWE < 1.4. A supplement with literature RVs adds back stars such as:
+- **Scholz's Star:** 1.38 ± 0.03 ly (0.42 pc) 75 kyr ago, with DR4 astrometry, farther than the 0.25 pc of Mamajek et al. 2015. Its DR4 solution has RUWE 35, so the error is optimistic.
+- **HD 7977:** published as passing under 0.05 pc 2.8 Myr ago (BJ22, Gaia DR3). With DR4 astrometry it is 2.2 ± 0.1 ly (0.68 pc), because its tiny proper motion changed between releases. It is a likely astrometric binary (RUWE 2.4).
+- **UCAC4 574-064555:** 0.59 ± 0.16 ly in 1.16 Myr, but with RUWE 19 (BJ22 flagged it as dubious).
 
 ## Prior work on finding close stellar encounters
 
@@ -98,6 +104,7 @@ Python 3 with `numpy`, `astropy`, `matplotlib`, `pandas`, `pyvo` and `requests`.
 1. **Get a token.** Gaia DR4 queries need a Gaia@AIP token in the environment variable `GAIA_AIP`, or in a `.env` file at the repository root containing `GAIA_AIP=...`. `.env` is git-ignored.
 2. **Single star.** In `gaia-dr4-3619192060701871872/`, run `fetch.py`, then `simulate.py`, then `plot.py`. `simulate.py` and `plot.py` also take another star's folder as an argument. That folder must contain a `gaia_dr4_source.ecsv` with the star's row.
 3. **Surveys.** Run the scripts in each survey folder in the order listed in that folder's README.
+4. **Parallel runs.** The Monte Carlo scripts spread their draws over all cores (`gaia-dr4-3619192060701871872/parallel.py`; set `GAIA_DR4_WORKERS` to change the count), at below-normal priority. The 'all known effects' model runs about 8× faster on 16 cores. The Galactic-potential integration is already fast as vectorised numpy and stays serial unless the job is large. Batched Gaia@AIP queries run two at a time with retries, since the service answers 504 under load. The random streams are seeded per star and per chunk, so a rerun reproduces itself but not the numbers committed before this change, which came from one serial stream; they agree within the Monte Carlo noise.
 
 Not committed, because they are large and can be regenerated:
 - the Monte Carlo sample files (`*.npz`);

@@ -22,6 +22,7 @@ BUDGET = "effects_budget_past" if PAST else "effects_budget"
 sys.path.insert(0, str(HERE.parent / "gaia-dr4-3619192060701871872"))
 import simulate as S  # noqa: E402
 import effects as E  # noqa: E402
+import parallel as P  # noqa: E402
 
 N_FULL, N_BUDGET = 5000, 2000
 LABELS = {"meas": "error inflation x1.2", "gaia_sys": "Gaia systematics (plx/pm/RV zero points)",
@@ -39,22 +40,21 @@ def main():
     full = Table.read(next(DIR / f for f in ("candidates_full.ecsv", "prefilter_300pc.ecsv") if (DIR / f).exists()))
     full.add_index("source_id")
     arrays = dict(np.load(DIR / f"{OUT}.npz"))
-    rng = np.random.default_rng(S.SEED + 7)
     budget = []
     for r in rec:
         sid = r["source_id"]
         row = full.loc[sid]
         t_end = max(abs(r["t_gal_Myr"]["p97.5"]), abs(r["t_gal_Myr"]["p2.5"])) * 1.35 + 0.05
-        d, t = E.perihelia(row, N_FULL, rng, t_end, backward=PAST)
+        d, t = P.perihelia_par(row, N_FULL, (S.SEED + 7, sid, 0), t_end, backward=PAST)
         d *= S.PC_LY
         r["d_full_ly"], r["t_full_Myr"] = q(d), q(t)
         arrays[f"{sid}_d_full"], arrays[f"{sid}_t_full"] = d, t
-        b0, _ = E.perihelia(row, N_BUDGET, rng, t_end, on=(), backward=PAST)
+        b0, _ = P.perihelia_par(row, N_BUDGET, (S.SEED + 7, sid, 1), t_end, on=(), backward=PAST)
         b0 *= S.PC_LY
         line = {"source_id": sid, "name": r["name"], "nominal_p50": float(np.median(b0)),
                 "nominal_width": float(np.subtract(*np.percentile(b0, [84, 16])) / 2)}
-        for eff in E.ALL:
-            de, _ = E.perihelia(row, N_BUDGET, rng, t_end, on=(eff,), backward=PAST)
+        for k, eff in enumerate(E.ALL):
+            de, _ = P.perihelia_par(row, N_BUDGET, (S.SEED + 7, sid, 2 + k), t_end, on=(eff,), backward=PAST)
             de *= S.PC_LY
             w = float(np.subtract(*np.percentile(de, [84, 16])) / 2)
             line[eff] = {"shift_ly": float(np.median(de) - line["nominal_p50"]),
