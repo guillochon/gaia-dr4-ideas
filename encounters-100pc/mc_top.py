@@ -15,17 +15,19 @@ from astropy.table import Table
 HERE = Path(__file__).parent
 # optional argument: another survey folder holding ranked.ecsv and full DR4 rows
 # --past: the closest PAST passes instead (integrated backward), written to mc_past.json / .npz
+# --top N: keep the N closest (default 10); N != 10 writes mc_top<N>.* / mc_past<N>.* so the top-10 files stay
 PAST = "--past" in sys.argv
-ARGS = [a for a in sys.argv[1:] if a != "--past"]
+_argv = sys.argv[1:]
+TOP = int(_argv[_argv.index("--top") + 1]) if "--top" in _argv else 10
+ARGS = [a for i, a in enumerate(_argv) if a not in ("--past", "--top") and not (i and _argv[i - 1] == "--top")]
 DIR = Path(ARGS[0]).resolve() if ARGS else HERE
-OUT = "mc_past" if PAST else "mc_top"
+OUT = ("mc_past" if PAST else "mc_top") + ("" if TOP == 10 else str(TOP))
 sys.path.insert(0, str(HERE.parent / "gaia-dr4-3619192060701871872"))
 import simulate as S  # noqa: E402
 from fetch import query  # noqa: E402
 from rank import simbad_names  # noqa: E402
 import parallel as P  # noqa: E402
 
-TOP = 10
 N_LIN, N_GAL = 50_000, 5_000
 
 

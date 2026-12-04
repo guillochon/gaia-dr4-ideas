@@ -112,6 +112,7 @@ def run(sel, d4, past, tag):
     (HERE / f"{tag}.json").write_text(json.dumps(keep, indent=2, ensure_ascii=False), encoding="utf-8")
     ids = {str(r["source_id"]) for r in keep}
     np.savez_compressed(HERE / f"{tag}.npz", **{k: a for k, a in arrays.items() if k.rsplit("_", 2)[0] in ids})
+    np.savez_compressed(HERE / f"{tag}_all.npz", **arrays)     # every candidate, for ../encounters-combined
     print(f"  kept the {len(keep)} closest of {len(out)} by all-effects median")
 
 

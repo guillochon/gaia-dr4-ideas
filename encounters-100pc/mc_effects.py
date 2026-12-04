@@ -15,9 +15,12 @@ from astropy.table import Table
 
 HERE = Path(__file__).parent
 PAST = "--past" in sys.argv          # work on mc_past.* (backward integration) instead of mc_top.*
-ARGS = [a for a in sys.argv[1:] if a != "--past"]
+# --top N: work on mc_top<N>.* (from mc_top.py --top N); no error budget then
+_argv = sys.argv[1:]
+TOP = int(_argv[_argv.index("--top") + 1]) if "--top" in _argv else 10
+ARGS = [a for i, a in enumerate(_argv) if a not in ("--past", "--top") and not (i and _argv[i - 1] == "--top")]
 DIR = Path(ARGS[0]).resolve() if ARGS else HERE
-OUT = "mc_past" if PAST else "mc_top"
+OUT = ("mc_past" if PAST else "mc_top") + ("" if TOP == 10 else str(TOP))
 BUDGET = "effects_budget_past" if PAST else "effects_budget"
 sys.path.insert(0, str(HERE.parent / "gaia-dr4-3619192060701871872"))
 import simulate as S  # noqa: E402
@@ -49,6 +52,9 @@ def main():
         d *= S.PC_LY
         r["d_full_ly"], r["t_full_Myr"] = q(d), q(t)
         arrays[f"{sid}_d_full"], arrays[f"{sid}_t_full"] = d, t
+        if TOP != 10:
+            print(f"{sid:>20} {r['name'] or '':<24} all effects {r['d_full_ly']['p50']:.3f} ly")
+            continue
         b0, _ = P.perihelia_par(row, N_BUDGET, (S.SEED + 7, sid, 1), t_end, on=(), backward=PAST)
         b0 *= S.PC_LY
         line = {"source_id": sid, "name": r["name"], "nominal_p50": float(np.median(b0)),
@@ -65,6 +71,8 @@ def main():
               f"all effects {r['d_full_ly']['p50']:.3f} [{r['d_full_ly']['p16']:.3f}, {r['d_full_ly']['p84']:.3f}] ly")
     (DIR / f"{OUT}.json").write_text(json.dumps(rec, indent=2, ensure_ascii=False), encoding="utf-8")
     np.savez_compressed(DIR / f"{OUT}.npz", **arrays)
+    if TOP != 10:
+        return
     (DIR / f"{BUDGET}.json").write_text(json.dumps(budget, indent=2, ensure_ascii=False), encoding="utf-8")
 
     hdr = "| star | nominal | " + " | ".join(LABELS[e] for e in E.ALL) + " | all effects |\n"

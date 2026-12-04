@@ -13,6 +13,7 @@ It started from one star, **Gaia DR4 3619192060701871872**. That M dwarf is now 
 | [`gaia-dr4-3619192060701871872/`](gaia-dr4-3619192060701871872/) | the original star. Data fetch, Monte Carlo (`simulate.py`), 4-panel figure (`plot.py`), neighbour and perturber checks, sensitivity to the Galactic potential and molecular clouds. |
 | [`gaia-dr4-1132123559268892288/`](gaia-dr4-1132123559268892288/) | the same 4-panel analysis for the closest pass that only appears once the survey reaches 300 pc: 1.3 ly in 2.6 Myr, with a large model uncertainty. Already in Bailer-Jones 2022 (0.90 pc), flagged there as a known binary |
 | [`encounters-100pc/`](encounters-100pc/) | survey of all 190,751 DR4 stars within 100 pc that have a radial velocity: ranking, top-10 Monte Carlo, "all known effects" model (`effects.py`), error budget, comparison with published catalogs (`catalog_check.md`) |
+| [`encounters-combined/`](encounters-combined/) | the 20 closest future and past passes from the DR4 survey and the literature-RV supplement together, marking which RVs are from Gaia |
 | [`encounters-lit-rv/`](encounters-lit-rv/) | stars the DR4 surveys miss (no usable DR4 radial velocity, or a binary's RUWE), using literature RVs from SIMBAD, checked against VizieR; future and past top 10 |
 | [`encounters-300pc/`](encounters-300pc/) | the survey extended to 300 pc (3,400 candidates after a server-side prefilter), with the same top-10 analysis and a cross-check against the catalogs, for future and past passes |
 
@@ -54,6 +55,10 @@ Every encounter is computed three ways. Each Monte Carlo draw samples the full 6
 - HD 32816 (an A0 star now 249 pc away, 1.6 ± 1.4 ly 5.2 Myr ago) and Gaia DR4 2773250629157880192 (2.5 ± 3.4 ly 8.4 Myr ago) are in no catalog. Both would miss by 13–17 ly in a straight line, so they depend entirely on the Galactic tide model.
 - Eight of the ten past passes are in Bailer-Jones 2018 or 2022, and agree for the short trips.
 - Of the bright stars in the sky-color-history list, only ζ Lep (1.27 pc, 820 kyr ago) has good enough DR4 data to be in the survey; it agrees with that list. θ Col has no DR4 radial velocity; with its Hipparcos-era RV our potential puts it at 0.97 pc 5.1 Myr ago.
+
+**Both lists together** ([details](encounters-combined/README.md)): the 20 closest future and past passes. Filled markers show an RV from Gaia, open markers an RV from another source.
+
+![closest 20 future passes](encounters-combined/top20_encounters.png)
 
 **Stars without a usable DR4 radial velocity** ([details](encounters-lit-rv/README.md)). The DR4 surveys need a DR4 RV and RUWE < 1.4. A supplement with literature RVs adds back stars such as:
 - **Scholz's Star:** 1.38 ± 0.03 ly (0.42 pc) 75 kyr ago, with DR4 astrometry, farther than the 0.25 pc of Mamajek et al. 2015. Its DR4 solution has RUWE 35, so the error is optimistic.
