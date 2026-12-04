@@ -14,7 +14,11 @@ from astropy.table import Table
 
 HERE = Path(__file__).parent
 # optional argument: another survey folder holding ranked.ecsv and full DR4 rows
-DIR = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE
+# --past: the closest PAST passes instead (integrated backward), written to mc_past.json / .npz
+PAST = "--past" in sys.argv
+ARGS = [a for a in sys.argv[1:] if a != "--past"]
+DIR = Path(ARGS[0]).resolve() if ARGS else HERE
+OUT = "mc_past" if PAST else "mc_top"
 sys.path.insert(0, str(HERE.parent / "gaia-dr4-3619192060701871872"))
 import simulate as S  # noqa: E402
 from fetch import query  # noqa: E402
@@ -31,7 +35,7 @@ def q(a):
 def main():
     S.below_normal_priority()
     ranked = Table.read(DIR / "ranked.ecsv")
-    fut = ranked[ranked["t_gal_Myr"] > 0][:TOP]
+    fut = ranked[(ranked["t_gal_Myr"] < 0) if PAST else (ranked["t_gal_Myr"] > 0)][:TOP]
     full = Table.read(next(DIR / f for f in ("candidates_full.ecsv", "prefilter_300pc.ecsv") if (DIR / f).exists()))
     full.add_index("source_id")
 
@@ -56,9 +60,9 @@ def main():
         s = S.draw(mean, cov, rv, rv_err, N_LIN, rng)
         x, v, xs, vs = S.galactocentric(s)
         tl, pl, _ = S.linear_perihelion(x - xs, v - vs)
-        t_end = float(r["t_gal_Myr"]) * 1.4 + 0.05
+        t_end = abs(float(r["t_gal_Myr"])) * 1.4 + 0.05
         dt = min(0.002, t_end / 2000)
-        tg, pg, _ = S.galaxy_perihelion(x[:N_GAL], v[:N_GAL], xs, vs, t_end=t_end, dt=dt)
+        tg, pg, _ = S.galaxy_perihelion(x[:N_GAL], v[:N_GAL], xs, vs, t_end=t_end, dt=dt, backward=PAST)
         dl, dg = np.linalg.norm(pl, axis=1) * S.PC_LY, np.linalg.norm(pg, axis=1) * S.PC_LY
         arrays[f"{sid}_d_lin"], arrays[f"{sid}_d_gal"] = dl, dg
         arrays[f"{sid}_t_lin"], arrays[f"{sid}_t_gal"] = tl, tg
@@ -71,8 +75,8 @@ def main():
         print(f"{sid:>20} {name or '(no name)':<24} d = {rec['d_gal_ly']['p50']:.3f} "
               f"[{rec['d_gal_ly']['p16']:.3f}, {rec['d_gal_ly']['p84']:.3f}] ly   "
               f"t = {rec['t_gal_Myr']['p50']:.4f} Myr   (straight line {rec['d_lin_ly']['p50']:.3f} ly)")
-    (DIR / "mc_top.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
-    np.savez_compressed(DIR / "mc_top.npz", **arrays)
+    (DIR / f"{OUT}.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+    np.savez_compressed(DIR / f"{OUT}.npz", **arrays)
 
 
 if __name__ == "__main__":

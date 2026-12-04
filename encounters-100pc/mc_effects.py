@@ -14,7 +14,11 @@ import numpy as np
 from astropy.table import Table
 
 HERE = Path(__file__).parent
-DIR = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE
+PAST = "--past" in sys.argv          # work on mc_past.* (backward integration) instead of mc_top.*
+ARGS = [a for a in sys.argv[1:] if a != "--past"]
+DIR = Path(ARGS[0]).resolve() if ARGS else HERE
+OUT = "mc_past" if PAST else "mc_top"
+BUDGET = "effects_budget_past" if PAST else "effects_budget"
 sys.path.insert(0, str(HERE.parent / "gaia-dr4-3619192060701871872"))
 import simulate as S  # noqa: E402
 import effects as E  # noqa: E402
@@ -31,26 +35,26 @@ def q(a):
 
 def main():
     S.below_normal_priority()
-    rec = json.loads((DIR / "mc_top.json").read_text(encoding="utf-8"))
+    rec = json.loads((DIR / f"{OUT}.json").read_text(encoding="utf-8"))
     full = Table.read(next(DIR / f for f in ("candidates_full.ecsv", "prefilter_300pc.ecsv") if (DIR / f).exists()))
     full.add_index("source_id")
-    arrays = dict(np.load(DIR / "mc_top.npz"))
+    arrays = dict(np.load(DIR / f"{OUT}.npz"))
     rng = np.random.default_rng(S.SEED + 7)
     budget = []
     for r in rec:
         sid = r["source_id"]
         row = full.loc[sid]
-        t_end = r["t_gal_Myr"]["p97.5"] * 1.35 + 0.05
-        d, t = E.perihelia(row, N_FULL, rng, t_end)
+        t_end = max(abs(r["t_gal_Myr"]["p97.5"]), abs(r["t_gal_Myr"]["p2.5"])) * 1.35 + 0.05
+        d, t = E.perihelia(row, N_FULL, rng, t_end, backward=PAST)
         d *= S.PC_LY
         r["d_full_ly"], r["t_full_Myr"] = q(d), q(t)
         arrays[f"{sid}_d_full"], arrays[f"{sid}_t_full"] = d, t
-        b0, _ = E.perihelia(row, N_BUDGET, rng, t_end, on=())
+        b0, _ = E.perihelia(row, N_BUDGET, rng, t_end, on=(), backward=PAST)
         b0 *= S.PC_LY
         line = {"source_id": sid, "name": r["name"], "nominal_p50": float(np.median(b0)),
                 "nominal_width": float(np.subtract(*np.percentile(b0, [84, 16])) / 2)}
         for eff in E.ALL:
-            de, _ = E.perihelia(row, N_BUDGET, rng, t_end, on=(eff,))
+            de, _ = E.perihelia(row, N_BUDGET, rng, t_end, on=(eff,), backward=PAST)
             de *= S.PC_LY
             w = float(np.subtract(*np.percentile(de, [84, 16])) / 2)
             line[eff] = {"shift_ly": float(np.median(de) - line["nominal_p50"]),
@@ -59,9 +63,9 @@ def main():
         budget.append(line)
         print(f"{sid:>20} {r['name'] or '':<24} potential {r['d_gal_ly']['p50']:.3f}  "
               f"all effects {r['d_full_ly']['p50']:.3f} [{r['d_full_ly']['p16']:.3f}, {r['d_full_ly']['p84']:.3f}] ly")
-    (DIR / "mc_top.json").write_text(json.dumps(rec, indent=2, ensure_ascii=False), encoding="utf-8")
-    np.savez_compressed(DIR / "mc_top.npz", **arrays)
-    (DIR / "effects_budget.json").write_text(json.dumps(budget, indent=2, ensure_ascii=False), encoding="utf-8")
+    (DIR / f"{OUT}.json").write_text(json.dumps(rec, indent=2, ensure_ascii=False), encoding="utf-8")
+    np.savez_compressed(DIR / f"{OUT}.npz", **arrays)
+    (DIR / f"{BUDGET}.json").write_text(json.dumps(budget, indent=2, ensure_ascii=False), encoding="utf-8")
 
     hdr = "| star | nominal | " + " | ".join(LABELS[e] for e in E.ALL) + " | all effects |\n"
     hdr += "|---|---|" + "---|" * len(E.ALL) + "---|\n"
@@ -71,13 +75,13 @@ def main():
         cells = [f"{b[e]['shift_ly']:+.3f} / ±{b[e]['extra_width_ly']:.3f}" for e in E.ALL]
         rows.append(f"| {name} | {b['nominal_p50']:.3f} ± {b['nominal_width']:.3f} | " + " | ".join(cells)
                     + f" | {b['all_p50']:.3f} ± {b['all_width']:.3f} |")
-    (DIR / "effects_budget.md").write_text(
-        "# Error budget for closest approach (light years)\n\n"
+    (DIR / f"{BUDGET}.md").write_text(
+        "# Error budget for closest approach" + (", past passes" if PAST else "") + " (light years)\n\n"
         "Nominal: published Gaia errors, fixed Galactic potential (median ± half the 16–84% width).\n"
         "Each effect column: median shift / extra spread (in quadrature) when that effect alone is added.\n"
         f"Draws: {N_BUDGET:,} per budget line, {N_FULL:,} for 'all effects'.\n\n" + hdr + "\n".join(rows) + "\n",
         encoding="utf-8")
-    print("wrote effects_budget.md")
+    print(f"wrote {BUDGET}.md")
 
 
 if __name__ == "__main__":

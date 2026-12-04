@@ -13,7 +13,7 @@ It started from one star, **Gaia DR4 3619192060701871872**. That M dwarf is now 
 | [`gaia-dr4-3619192060701871872/`](gaia-dr4-3619192060701871872/) | the original star. Data fetch, Monte Carlo (`simulate.py`), 4-panel figure (`plot.py`), neighbour and perturber checks, sensitivity to the Galactic potential and molecular clouds. |
 | [`gaia-dr4-1132123559268892288/`](gaia-dr4-1132123559268892288/) | the same 4-panel analysis for the closest pass that only appears once the survey reaches 300 pc: 1.3 ly in 2.6 Myr, with a large model uncertainty. Already in Bailer-Jones 2022 (0.90 pc), flagged there as a known binary |
 | [`encounters-100pc/`](encounters-100pc/) | survey of all 190,751 DR4 stars within 100 pc that have a radial velocity: ranking, top-10 Monte Carlo, "all known effects" model (`effects.py`), error budget, comparison with published catalogs (`catalog_check.md`) |
-| [`encounters-300pc/`](encounters-300pc/) | the survey extended to 300 pc (3,400 candidates after a server-side prefilter), with the same top-10 analysis and a cross-check against the catalogs |
+| [`encounters-300pc/`](encounters-300pc/) | the survey extended to 300 pc (3,400 candidates after a server-side prefilter), with the same top-10 analysis and a cross-check against the catalogs, for future and past passes |
 
 Each folder has its own README with the method details and results tables.
 
@@ -44,6 +44,15 @@ Every encounter is computed three ways. Each Monte Carlo draw samples the full 6
 **Within 300 pc** it ranks 6th. Five of the top ten are stars 100–210 pc away, beyond the 100 pc survey, that arrive in 2–9 Myr. Three of them are already in published catalogs; 526024298511536640 and 4480158353016525056 are not.
 - For these long trips the Galactic tide changes the result by several light years. The remaining uncertainty is dominated by the Galaxy model, not by Gaia.
 - Two of them disagree with published integrations; see [`encounters-300pc/README.md`](encounters-300pc/README.md).
+
+**Past passes within 300 pc.** The same stars integrated backward 20 Myr ([details](encounters-300pc/README.md#past-passes)).
+
+![The ten closest past passes](encounters-300pc/top10_past_encounters.png)
+
+- The best-determined close pass is UCAC4 237-008148, 0.69 ± 0.02 ly 1.17 Myr ago, in agreement with Bailer-Jones 2018.
+- HD 32816 (an A0 star now 249 pc away, 1.6 ± 1.4 ly 5.2 Myr ago) and Gaia DR4 2773250629157880192 (2.5 ± 3.4 ly 8.4 Myr ago) are in no catalog. Both would miss by 13–17 ly in a straight line, so they depend entirely on the Galactic tide model.
+- Eight of the ten past passes are in Bailer-Jones 2018 or 2022, and agree for the short trips.
+- Of the bright stars in the sky-color-history list, only ζ Lep (1.27 pc, 820 kyr ago) has good enough DR4 data to be in the survey; it agrees with that list. θ Col has no DR4 radial velocity; with its Hipparcos-era RV our potential puts it at 0.97 pc 5.1 Myr ago.
 
 ## Prior work on finding close stellar encounters
 

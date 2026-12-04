@@ -120,12 +120,13 @@ def _field_kicks(nb, t_end, dt, rng):
     return step[o], body[o], dv[o]
 
 
-def perihelia(row, n, rng, t_end, on=ALL, dt=None, full=False, track_n=0, track_every=5):
+def perihelia(row, n, rng, t_end, on=ALL, dt=None, full=False, track_n=0, track_every=5, backward=False):
     """Closest approach distance (pc) and time (Myr) for n draws with the effects in `on`.
 
     full=True returns (d, t, dx, extra): dx is each draw's star-minus-Sun vector at perihelion
     (pc, Galactocentric axes) and extra holds the initial relative velocities and, if track_n,
     the star-Sun distance of the first track_n draws every track_every steps.
+    backward=True integrates into the past (all velocities reversed; times come back negative).
     """
     on = set(on)
     s = _draw_astrometry(row, n, rng, on)
@@ -140,8 +141,11 @@ def perihelia(row, n, rng, t_end, on=ALL, dt=None, full=False, track_n=0, track_
     pars1 = dict(Md=S.MN["M"] * md, a=S.MN["a"] * one, b=S.MN["b"] * bb, Mh=S.NFW["M"] * mh)
     pars = {k: np.concatenate([p, p]) for k, p in pars1.items()}     # stars first, then their Suns
     pos = np.vstack([x, np.repeat(xs[None], n, 0)])
-    vel = np.vstack([v, np.repeat(vs[None], n, 0)])
+    sgn = -1.0 if backward else 1.0
+    vel = sgn * np.vstack([v, np.repeat(vs[None], n, 0)])
     cl = _cloud_setup(n, rng, on, xs, vs)
+    if cl is not None and backward:
+        cl = (cl[0], -cl[1], cl[2])
     kicks = _field_kicks(2 * n, t_end, dt, rng) if "field" in on else None
     if kicks is not None:
         kb = np.searchsorted(kicks[0], np.arange(nsteps + 2))
@@ -162,7 +166,7 @@ def perihelia(row, n, rng, t_end, on=ALL, dt=None, full=False, track_n=0, track_
     best_d = np.full(n, np.inf)
     best_t = np.zeros(n)
     best_dx = np.zeros((n, 3))
-    v_rel0 = vel[:n] - vel[n:]
+    v_rel0 = sgn * (vel[:n] - vel[n:])
     tr_t, tr_d = [], []
     a = acc(pos, 0.0)
     for k in range(nsteps + 1):
@@ -184,9 +188,10 @@ def perihelia(row, n, rng, t_end, on=ALL, dt=None, full=False, track_n=0, track_
         pos += dt * vel
         a = acc(pos, (k + 1) * dt)
         vel += 0.5 * dt * a
+    best_t = sgn * best_t
     if full:
         extra = {"v_rel0": v_rel0}
         if track_n:
-            extra["track_t"], extra["track_d"] = np.array(tr_t), np.array(tr_d).T
+            extra["track_t"], extra["track_d"] = sgn * np.array(tr_t), np.array(tr_d).T
         return best_d, best_t, best_dx, extra
     return best_d, best_t

@@ -23,6 +23,8 @@ This extends `../encounters-100pc` out to 300 pc. It reuses that folder's script
 3. **`../encounters-100pc/mc_top.py ../encounters-300pc`** runs the straight-line and Galactic-potential Monte Carlo for the 10 closest future passes.
 4. **`../encounters-100pc/mc_effects.py ../encounters-300pc`** runs the "all known effects" Monte Carlo (5,000 draws) and the error budget (`effects_budget.md`).
 5. **`../encounters-100pc/plot_top.py ../encounters-300pc 300`** draws the figure.
+6. **Past passes.** The same three scripts with `--past` integrate backward and write `mc_past.json`, `mc_past.npz`, `effects_budget_past.md` and `top10_past_encounters.png`. `survey300.py` already traces every star 20 Myr into the past as well as the future.
+7. **`sky_overlap.py`** redoes the bright stars from the sky-color-history encounter list with DR4 (`sky_overlap.json`).
 
 ## The three models
 
@@ -60,7 +62,7 @@ See `../encounters-100pc/effects.py` for the details.
 
 The straight-line and Galactic-potential columns are for the nominal (published) Gaia values, from `ranked.ecsv`. The Monte Carlo medians of those two models are in `mc_top.json`.
 
-**Past** passes found in the same run: HD 32816 (A0 star, now at 249 pc) passed 0.25 ly from the Sun 5.2 Myr ago. UCAC4 237-008148 passed 0.69 ly away 1.2 Myr ago. Both are in `ranked.ecsv`.
+Past passes are in their own section below.
 
 ### What changes going out to 300 pc
 
@@ -96,6 +98,63 @@ Notes:
   - The difference in the Sun's and the star's height above the plane is the likely cause. It depends on the adopted solar z (astropy default 20.8 pc) and on how the vertical tide is modelled.
 
   Until that is resolved, treat these two distances as model dependent. The "all known effects" spread (±0.5 and ±1.2 ly) only partly covers it.
+
+## Past passes
+
+![top 10 past](top10_past_encounters.png)
+
+The same 3,400 stars, integrated backward 20 Myr with the Sun. 154 passed within 3 pc (142 will in the future). Ten closest (light years; median, ± half the 68% range; Monte Carlo medians in every column):
+
+| # | star | now at | straight line | Galactic potential | all known effects | when |
+|---|---|---|---|---|---|---|
+| 1 | HD 32816 (A0 star) | 249 pc | 16.8 | 0.38 | **1.62 ± 1.36** | 5.2 Myr ago |
+| 2 | UCAC4 237-008148 | 98 pc | 0.81 | 0.69 | **0.69 ± 0.02** | 1.17 Myr ago |
+| 3 | Gaia DR4 2773250629157880192 | 74 pc | 12.8 | 1.30 | **2.55 ± 3.43** | 8.4 Myr ago |
+| 4 | UCAC4 311-264091 | 127 pc | 3.66 | 1.29 | **1.27 ± 0.14** | 2.76 Myr ago |
+| 5 | UCAC4 076-006432 | 65 pc | 2.09 | 2.08 | **2.08 ± 0.02** | 900 kyr ago |
+| 6 | TYC 1662-1962-1 | 88 pc | 2.42 | 2.45 | **2.45 ± 0.04** | 1.53 Myr ago |
+| 7 | BD-21 1529 | 113 pc | 2.73 | 2.68 | **2.65 ± 0.06** | 1.66 Myr ago |
+| 8 | UCAC4 213-008644 | 25 pc | 2.72 | 2.73 | **2.73 ± 0.05** | 289 kyr ago |
+| 9 | UPM J1121-5549 | 22 pc | 2.80 | 2.80 | **2.81 ± 0.02** | 284 kyr ago |
+| 10 | UCAC2 21925028 | 166 pc | 3.58 | 2.93 | **2.91 ± 0.14** | 1.89 Myr ago |
+
+The list is ranked by the Galactic-potential distance, as for the future passes.
+
+- **The best-determined close pass** is UCAC4 237-008148: 0.69 ± 0.02 ly (0.21 pc), 1.17 Myr ago, the same in all three models.
+- **HD 32816 and 2773… are tide-made.** In a straight line they miss by 13–17 ly; the integration brings them within about 1–2 ly. Their "all known effects" ranges are wide (95% up to 5–10 ly), driven by the potential parameters and, for 2773… (RV only 8.4 km/s), the gravitational-redshift correction and the measurement errors. Same caveat as the long future trips (see the open discrepancy above).
+- **HD 32816 is an A0 star.** Gaia RVs of hot stars are less accurate than of FGK stars, and DR2 gave no RVs above 7,000 K, which is why the DR2 search could not have found it.
+
+### Comparison with published catalogs
+
+| star | published | this work (Galactic potential) |
+|---|---|---|
+| UCAC4 237-008148 (5571232118090082816) | BJ18: 0.232 pc (0.199–0.264) 1.16 Myr ago | 0.213 pc, 1.17 Myr ago: **agrees** |
+| UCAC4 311-264091 (6608946489396474752) | BJ18: 0.491 pc (0.30–0.68) 2.76 Myr ago | 0.395 pc, 2.75 Myr ago: agrees within range |
+| UCAC4 076-006432 (5261593808165974784) | BJ18: 0.636 pc 0.90 Myr ago | 0.638 pc: **agrees** |
+| TYC 1662-1962-1 (1791617849154434688) | BJ18: 0.579 pc (0.50–0.65) 1.51 Myr ago | 0.752 pc, 1.53 Myr ago: farther |
+| BD-21 1529 (2926732831673735168) | BJ18: 0.917 pc (0.82–1.01) 1.68 Myr ago | 0.823 pc: agrees within range |
+| UCAC4 213-008644 (5553958176239495040) | BJ22: 0.890 pc (0.83–0.95) 309 kyr ago | 0.836 pc, 287 kyr ago: agrees within range |
+| UPM J1121-5549 (5346007675222666752) | BJ22: 0.868 pc 285 kyr ago | 0.858 pc: **agrees** |
+| UCAC2 21925028 (2924378502398307840) | BJ18: 0.880 pc (0.80–0.96) 1.84 Myr ago | 0.899 pc: **agrees** |
+| HD 32816 (3228991219548947328) | not in any catalog | 0.12 pc, 5.2 Myr ago (very uncertain) |
+| 2773250629157880192 | not in any catalog | 0.40 pc, 8.0 Myr ago (very uncertain) |
+
+BJ18 ranges are 5–95%. Most of the BJ18 stars also appear in Bobylev & Bajkova 2020/2021. For short trips the agreement is as good as for the future passes; the two stars that no catalog lists are both long, tide-dominated trips.
+
+### Overlap with the sky-color-history list
+
+That project (Hipparcos/XHIP data, a simple flat-rotation-curve Galaxy) looked for stars that outshone Sirius at their closest approach, so its eleven stars are bright, mostly B stars, and mostly passed at several parsecs. Most are too bright for usable DR4 data: Canopus, Aldebaran, Adara and Ascella have no DR4 source; Mirzam, Algol and ρ Ori have no DR4 RV and poor astrometry (RUWE 1.4–5). Four can be redone (`sky_overlap.py`, 5,000 draws, Galactic potential):
+
+| star | now at | DR4, Galactic potential | sky-color-history |
+|---|---|---|---|
+| ζ Lep | 22 pc | 1.27 pc (1.25–1.29), 0.82 Myr ago | 1.31 pc, 0.85 Myr ago |
+| θ Col (DR4 astrometry, XHIP RV 45.3 ± 1.8 km/s) | 239 pc | 0.97 pc (0.79–1.17), 5.1 Myr ago | 2.21 pc, 4.73 Myr ago |
+| ν Pup | 114 pc | 7.97 pc, 3.2 Myr ago | 8.66 pc, 3.56 Myr ago |
+| ζ CMa (Furud) | 107 pc | 13.1 pc, 3.2 Myr ago | 14.0 pc, 3.27 Myr ago |
+
+- **ζ Lep** is the one real overlap: it is in this survey's past list (21st, 4.1 ly) and agrees with both the sky project and Bailer-Jones 2015 (1.30 pc, 850 kyr ago).
+- **θ Col** has no DR4 RV, so the survey cannot include it. Its straight-line miss is 3.75 pc; our potential pulls it to 0.97 pc, the sky project's simpler Galaxy to 2.2 pc. This is the same tide-model sensitivity as for HD 32816 and the long future trips.
+- None of the survey's own top-10 past passes are in the sky list: they are faint M and K dwarfs, which never come near Sirius in brightness.
 
 ## Caveats
 
