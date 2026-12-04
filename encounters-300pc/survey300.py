@@ -1,4 +1,4 @@
-"""Stage 1+2 for the 300 pc survey: Galactic-potential perihelia, quality cuts, ranking.
+"""Stage 1+2 for the 300 pc survey (or another folder holding a prefilter_<N>pc.ecsv, given as argument): Galactic-potential perihelia, quality cuts, ranking.
 
 Input: prefilter_300pc.ecsv (fetch300.py; already cut on ruwe, parallax_over_error,
 rv_expected_sig_to_noise and straight-line perihelion < 10 pc within 20 Myr).
@@ -14,6 +14,7 @@ import pandas as pd
 from astropy.table import Table
 
 HERE = Path(__file__).parent
+DIR = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE
 sys.path.insert(0, str(HERE.parent / "gaia-dr4-3619192060701871872"))
 sys.path.insert(0, str(HERE.parent / "encounters-100pc"))
 import simulate as S  # noqa: E402
@@ -26,7 +27,7 @@ KEEP_PC = 3.0
 
 def main():
     S.below_normal_priority()
-    t = Table.read(HERE / "prefilter_300pc.ecsv")
+    t = Table.read(next(DIR.glob("prefilter_*pc.ecsv")))
     A = lambda k: np.asarray(t[k], dtype=float)
     unrel = np.asarray(t["unreliable_astrometry"]).astype(str) == "True"
     M_G = A("phot_g_mean_mag") + 5 * np.log10(A("parallax") / 100)
@@ -60,7 +61,7 @@ def main():
     good["d_gal_ly"] = good.d_gal_pc * S.PC_LY
     names = simbad_names([int(i) for i in good.source_id])
     good["simbad"] = good.source_id.map(lambda i: names.get(int(i), ""))
-    Table.from_pandas(good).write(HERE / "ranked.ecsv", format="ascii.ecsv", overwrite=True)
+    Table.from_pandas(good).write(DIR / "ranked.ecsv", format="ascii.ecsv", overwrite=True)
     cols = ["source_id", "simbad", "dist_pc", "G", "bp_rp", "rv", "radial_velocity_error", "ruwe",
             "t_gal_Myr", "d_gal_pc", "d_gal_ly", "d_lin_pc"]
     with pd.option_context("display.width", 250, "display.max_columns", 20):

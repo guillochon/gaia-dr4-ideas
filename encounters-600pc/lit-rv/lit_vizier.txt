@@ -1,0 +1,41 @@
+
+UCAC4 574-064555  (SIMBAD -72.02 ± 1.45 from Gaia DR2; DR4 None) -> 0.172 pc at 1.173 Myr
+    Gaia DR3     RV          -71.67 ± 0.86   (0.0")
+    Gaia DR2     RV          -72.02 ± 1.45   (0.0")
+
+UCAC4 342-046196  (SIMBAD +38.05 ± 0.91 from Gaia DR2; DR4 None) -> 0.187 pc at -1.639 Myr
+    Gaia DR3     RV          +36.03 ± 1.24   (0.0")
+    Gaia DR2     RV          +38.05 ± 0.91   (0.0")
+
+NAME Scholz's star  (SIMBAD +83.10 ± 0.40 from 2015AJ....149..104B; DR4 None) -> 0.422 pc at -0.074 Myr
+    no VizieR RV found
+
+Gaia DR3 3372104035275483392  (SIMBAD -47.45 ± 3.74 from Gaia DR3; DR4 -42.105934143066406) -> 0.508 pc at 1.732 Myr
+    Gaia DR3     RV          -47.45 ± 3.74   (0.0")
+
+Gaia DR3 3600338081985998080  (SIMBAD -37.17 ± 1.95 from Gaia DR3; DR4 -37.365928649902344) -> 0.526 pc at 1.049 Myr
+    Gaia DR3     RV          -37.17 ± 1.95   (0.1")
+
+Gaia DR3 3054509410098672000  (SIMBAD +70.35 ± 0.35 from Gaia DR3; DR4 69.81956481933594) -> 0.613 pc at -0.56 Myr
+    Gaia DR3     RV          +70.35 ± 0.35   (0.1")
+
+HD   7977  (SIMBAD +26.45 ± 0.35 from Gaia DR2; DR4 None) -> 0.647 pc at -2.79 Myr
+    Gaia DR3     RV          +26.76 ± 0.21   (0.0")
+    Gaia DR2     RV          +26.45 ± 0.35   (0.0")
+
+Gaia DR3 6913732624445112832  (SIMBAD -104.06 ± 2.86 from Gaia DR3; DR4 -105.67789459228516) -> 0.72 pc at 2.966 Myr
+    Gaia DR3     RV         -104.06 ± 2.86   (0.0")
+
+HD 168769  (SIMBAD +26.43 ± 0.00 from Gaia DR2; DR4 None) -> 0.928 pc at -2.095 Myr
+    Gaia DR3     RV          +26.88 ± 0.13   (0.1")
+    Pulkovo      RV          +26.40 ± 0.2   (0.0")
+
+* tet Col  (SIMBAD +45.30 ± 1.78 from 2007AN....328..889K; DR4 None) -> 0.962 pc at -5.094 Myr
+    no VizieR RV found
+
+* alf Cen B  (SIMBAD -22.59 ± 0.00 from Gaia DR2; DR4 None) -> 0.975 pc at 0.028 Myr
+    RAVE DR6     HRV         -21.55 ± 1.34   (1.3")
+
+UCAC4 633-076473  (SIMBAD -51.96 ± 1.44 from Gaia DR2; DR4 -51.397499084472656) -> 0.982 pc at 3.878 Myr
+    Gaia DR3     RV          -52.54 ± 1.3   (0.0")
+    Gaia DR2     RV          -51.96 ± 1.44   (0.0")

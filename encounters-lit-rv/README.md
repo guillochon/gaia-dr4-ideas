@@ -17,6 +17,7 @@ The 300 pc survey (`../encounters-300pc`) needs a DR4 radial velocity with S/N �
    - integrates star and Sun through the Galactic potential 20 Myr both ways and keeps closest approaches < 3 pc: 91 stars, in `lit_ranked.ecsv`.
 3. **`lit_vizier.py`** cross-checks the RVs of the closest ones against VizieR catalogs: Gaia DR3 and DR2, APOGEE DR17, GALAH DR3, RAVE DR6, LAMOST, the Pulkovo compilation and the Geneva-Copenhagen Survey. It uses the Harvard mirror (`lit_vizier.json`, `lit_vizier.txt`).
 4. **`lit_mc.py`** runs the three models (straight line, Galactic potential, all known effects; 5,000 draws each) for every candidate with a nominal pass < 1.5 pc. It keeps the ten closest future and past passes by the "all known effects" median (`mc_top.json`, `mc_past.json`; all candidates in `*_all.json`).
+   - For DR4 solutions with RUWE > 1.4 the 'all effects' model is run again with the astrometric errors multiplied by the RUWE (`d_full_ruwe_ly`). The combined figures draw it as a gray bar.
    - Ranking by the Monte Carlo matters. Several stars with DR2 astrometry have proper motions of ~0.2 mas/yr against errors of 1–1.6 mas/yr. Their nominal pass is close only because the proper motion scatters near zero; the Monte Carlo puts them at 7–13 ly.
 5. **`../encounters-100pc/plot_top.py ../encounters-lit-rv 300 [--past]`** draws the figures.
 

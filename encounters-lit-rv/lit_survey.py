@@ -24,6 +24,10 @@ import pandas as pd
 from astropy.table import Table
 
 HERE = Path(__file__).parent
+# optional arguments: working folder (holds simbad_prefilter.ecsv; default this one) and the DR4
+# survey folder whose sample is excluded (default ../encounters-300pc)
+DIR = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE
+SURVEY = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else HERE.parent / "encounters-300pc"
 sys.path.insert(0, str(HERE.parent / "gaia-dr4-3619192060701871872"))
 import simulate as S  # noqa: E402
 import parallel as P  # noqa: E402
@@ -34,7 +38,7 @@ GAIA_RV = {"2018yCat.1345....0G": "Gaia DR2", "2022yCat.1355....0G": "Gaia DR3",
 
 def main():
     S.below_normal_priority()
-    sb = Table.read(HERE / "simbad_prefilter.ecsv").to_pandas()
+    sb = Table.read(DIR / "simbad_prefilter.ecsv").to_pandas()
     sb["gaia"] = sb.gaia_id.map(lambda s: int(str(s).split()[-1]) if str(s).startswith("Gaia DR3") else -1)
     sb = sb.drop_duplicates("main_id")
     # SIMBAD's prefilter lets in quasars and galaxies (rvz is a redshift, the Gaia parallax noise):
@@ -50,7 +54,7 @@ def main():
 
     # DR3 ids -> DR4 ids: most are the same, but some sources were renumbered (Barnard's Star, ...)
     dr3 = sorted({int(g) for g in sb.gaia if g > 0})
-    mcache = HERE / "lit_dr3_to_dr4.ecsv"
+    mcache = DIR / "lit_dr3_to_dr4.ecsv"
     if mcache.exists():
         mp = Table.read(mcache)
     else:
@@ -64,7 +68,9 @@ def main():
     sb["gaia"] = sb.gaia.map(lambda g: to4.get(int(g), int(g)) if g > 0 else -1)
     print(f"{sum(1 for k, v in to4.items() if k != v)} DR3 ids renumbered in DR4")
 
-    dr4 = Table.read(HERE.parent / "encounters-300pc" / "prefilter_300pc.ecsv")
+    pre = next(SURVEY.glob("prefilter_*pc.ecsv"))
+    max_pc = float(pre.stem.split("_")[1][:-2])
+    dr4 = Table.read(pre)
     unrel = np.asarray(dr4["unreliable_astrometry"]).astype(str) == "True"
     M_G = np.asarray(dr4["phot_g_mean_mag"], float) + 5 * np.log10(np.asarray(dr4["parallax"], float) / 100)
     in_survey = set(np.asarray(dr4["source_id"])[~unrel & ~((np.asarray(dr4["bp_rp"], float) < 1.0) & (M_G > 10))].tolist())
@@ -72,7 +78,7 @@ def main():
     print(f"{len(sb)} SIMBAD stars not in the DR4 survey sample")
 
     ids = [int(g) for g in sb.gaia if g > 0]
-    cache = HERE / "lit_dr4_rows.ecsv"
+    cache = DIR / "lit_dr4_rows.ecsv"
     if cache.exists():                                  # delete it to fetch again
         d4 = Table.read(cache)
     else:
@@ -89,7 +95,8 @@ def main():
     # DR4 astrometry only where its parallax is significant (a few SIMBAD Gaia ids point to DR4
     # solutions with negative or meaningless parallaxes); otherwise SIMBAD's
     # parallax/error > 10, as in the DR4 survey
-    use4 = (m.plx4 / m.eplx4 > 10) & (m.plx4 > 2.5)
+    plx_floor = 750 / max_pc                           # 2.5 mas for the 300 pc survey
+    use4 = (m.plx4 / m.eplx4 > 10) & (m.plx4 > plx_floor)
     # a DR4 parallax grossly different from SIMBAD's (> 50% and > 5 sigma) means one of them is a
     # wrong solution, e.g. UCAC4 323-037188: 46 mas in DR2, 0.36 mas in DR4. (Differences of a
     # few per cent are common for astrometric binaries such as Scholz's Star, 157 vs 149 mas, and
@@ -98,7 +105,7 @@ def main():
               & ((m.plx4 - m.plx_value).abs() > 0.5 * m.plx_value))
     print(f"{int(contra.sum())} stars dropped: DR4 parallax contradicts SIMBAD's")
     m = m[(use4 | (m.plx_value / m.plx_err > 10)) & ~contra].reset_index(drop=True)
-    use4 = (m.plx4 / m.eplx4 > 10) & (m.plx4 > 2.5)
+    use4 = (m.plx4 / m.eplx4 > 10) & (m.plx4 > plx_floor)
     m["astrometry"] = np.where(use4, "Gaia DR4", "SIMBAD: " + m.plx_bibcode.astype(str))
     s = dict(ra=np.where(use4, m.ra4, m.ra), dec=np.where(use4, m.dec4, m.dec), plx=np.where(use4, m.plx4, m.plx_value),
              pmra=np.where(use4, m.pmra4, m.pmra), pmdec=np.where(use4, m.pmdec4, m.pmdec), rv=m.rvz_radvel.to_numpy(float))
@@ -132,7 +139,7 @@ def main():
             "ra", "dec", "plx_value", "plx_err", "pmra", "pmdec", "pm_err_maj", "pm_err_min"]
     good = good[keep]
     good["unrel4"] = good.unrel4.astype(str)
-    Table.from_pandas(good).write(HERE / "lit_ranked.ecsv", format="ascii.ecsv", overwrite=True)
+    Table.from_pandas(good).write(DIR / "lit_ranked.ecsv", format="ascii.ecsv", overwrite=True)
     with pd.option_context("display.width", 250, "display.max_columns", 30, "display.max_colwidth", 22):
         cols = ["main_id", "gaia", "dist_pc", "astrometry", "ruwe", "rvz_radvel", "rvz_err", "rvz_qual", "rv_source",
                 "rv_dr4", "t_gal_Myr", "d_gal_pc", "d_lin_pc"]

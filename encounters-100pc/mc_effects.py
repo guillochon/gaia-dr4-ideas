@@ -40,7 +40,7 @@ def q(a):
 def main():
     S.below_normal_priority()
     rec = json.loads((DIR / f"{OUT}.json").read_text(encoding="utf-8"))
-    full = Table.read(next(DIR / f for f in ("candidates_full.ecsv", "prefilter_300pc.ecsv") if (DIR / f).exists()))
+    full = Table.read(next([DIR / "candidates_full.ecsv"] if (DIR / "candidates_full.ecsv").exists() else DIR.glob("prefilter_*pc.ecsv")))
     full.add_index("source_id")
     arrays = dict(np.load(DIR / f"{OUT}.npz"))
     budget = []

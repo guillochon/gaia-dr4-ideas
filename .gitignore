@@ -11,3 +11,5 @@ encounters-100pc/perihelia_linear.parquet
 __pycache__/
 *.pyc
 scix_fulltext/
+encounters-600pc/prefilter_600pc.ecsv
+*.log

@@ -44,10 +44,19 @@ SIG_FIELD = 30.0                                 # km/s per component, relative
 B_MAX = 1.0                                      # pc
 
 
-def _draw_astrometry(row, n, rng, on):
+def _draw_astrometry(row, n, rng, on, astro_inflate=1.0):
     _, mean, cov, rv, rv_err = S.load_star(row)
     f = INFLATE if "meas" in on else 1.0
-    a = rng.multivariate_normal(mean, cov * f * f, size=n)
+    a = rng.multivariate_normal(mean, cov * (f * astro_inflate) ** 2, size=n)
+    if astro_inflate > 1:
+        # inflated errors can make the parallax insignificant: redraw parallaxes below a fifth of the
+        # nominal (more than 5x the distance), i.e. a truncated distribution
+        for _ in range(100):
+            bad = a[:, 2] < 0.2 * mean[2]
+            if not bad.any():
+                break
+            a[bad] = rng.multivariate_normal(mean, cov * (f * astro_inflate) ** 2, size=int(bad.sum()))
+        a[:, 2] = np.maximum(a[:, 2], 0.2 * mean[2])
     plx, pmra, pmdec = a[:, 2], a[:, 3], a[:, 4]
     rvs = rng.normal(rv, rv_err * f, n)
     if "gaia_sys" in on:
@@ -120,16 +129,18 @@ def _field_kicks(nb, t_end, dt, rng):
     return step[o], body[o], dv[o]
 
 
-def perihelia(row, n, rng, t_end, on=ALL, dt=None, full=False, track_n=0, track_every=5, backward=False):
+def perihelia(row, n, rng, t_end, on=ALL, dt=None, full=False, track_n=0, track_every=5, backward=False,
+              astro_inflate=1.0):
     """Closest approach distance (pc) and time (Myr) for n draws with the effects in `on`.
 
     full=True returns (d, t, dx, extra): dx is each draw's star-minus-Sun vector at perihelion
     (pc, Galactocentric axes) and extra holds the initial relative velocities and, if track_n,
     the star-Sun distance of the first track_n draws every track_every steps.
     backward=True integrates into the past (all velocities reversed; times come back negative).
+    astro_inflate scales the astrometric errors only (not the RV), e.g. by RUWE for a likely binary.
     """
     on = set(on)
-    s = _draw_astrometry(row, n, rng, on)
+    s = _draw_astrometry(row, n, rng, on, astro_inflate)
     x, v, xs, vs = S.galactocentric(s)
     dt = dt or min(0.002, t_end / 1500)
     nsteps = int(round(t_end / dt))

@@ -39,7 +39,7 @@ def main():
     S.below_normal_priority()
     ranked = Table.read(DIR / "ranked.ecsv")
     fut = ranked[(ranked["t_gal_Myr"] < 0) if PAST else (ranked["t_gal_Myr"] > 0)][:TOP]
-    full = Table.read(next(DIR / f for f in ("candidates_full.ecsv", "prefilter_300pc.ecsv") if (DIR / f).exists()))
+    full = Table.read(next([DIR / "candidates_full.ecsv"] if (DIR / "candidates_full.ecsv").exists() else DIR.glob("prefilter_*pc.ecsv")))
     full.add_index("source_id")
 
     # names for stars whose DR4 id isn't a DR3 id

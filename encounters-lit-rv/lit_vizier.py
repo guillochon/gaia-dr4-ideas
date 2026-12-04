@@ -13,6 +13,7 @@ Uses the Harvard VizieR mirror (the CDS endpoint was returning 404). Queries run
 Writes lit_vizier.json and prints, per star, every RV found next to SIMBAD's adopted value.
 """
 import json
+import sys
 import warnings
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -25,6 +26,7 @@ from astroquery.vizier import Vizier
 
 warnings.filterwarnings("ignore")
 HERE = Path(__file__).parent
+DIR = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE   # working folder (default this one)
 CUT_PC = 1.0
 SERVER = "vizier.cfa.harvard.edu"
 CATS = {"I/355/gaiadr3": "Gaia DR3", "I/345/gaia2": "Gaia DR2", "III/286": "APOGEE DR17",
@@ -67,7 +69,7 @@ def one(job):
 
 
 def main():
-    t = Table.read(HERE / "lit_ranked.ecsv")
+    t = Table.read(DIR / "lit_ranked.ecsv")
     t = t[np.asarray(t["d_gal_pc"]) < CUT_PC]
     jobs = [(str(r["main_id"]), float(r["ra"]), float(r["dec"]), cat) for r in t for cat in CATS]
     with ThreadPoolExecutor(max_workers=8) as ex:
@@ -94,7 +96,7 @@ def main():
     down = sorted({cat for n, cat, f, err in res if err})
     if down:
         print("\ncatalogs that failed:", down)
-    (HERE / "lit_vizier.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+    (DIR / "lit_vizier.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":

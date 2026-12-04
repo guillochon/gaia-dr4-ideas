@@ -20,6 +20,7 @@ import numpy as np
 from astropy.table import Table
 
 HERE = Path(__file__).parent
+DIR = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE   # working folder (default this one)
 sys.path.insert(0, str(HERE.parent / "gaia-dr4-3619192060701871872"))
 sys.path.insert(0, str(HERE.parent / "encounters-100pc"))
 import simulate as S  # noqa: E402
@@ -28,6 +29,10 @@ import parallel as P  # noqa: E402
 TOP = 10
 CAND_PC = 1.5
 N_LIN, N_GAL, N_FULL = 50_000, 5_000, 5_000
+# DR4 solutions with RUWE above this are likely binaries: their quoted errors are too small. For them
+# "all known effects" is run a second time with the astrometric errors multiplied by the RUWE
+# (d_full_ruwe_ly), a rough upper scale for the underestimate.
+RUWE_FLAG = 1.4
 NAMES = ["ra", "dec", "parallax", "pmra", "pmdec", "pseudocolour"]
 
 
@@ -95,6 +100,13 @@ def run(sel, d4, past, tag):
         t_full_end = max(abs(np.percentile(tg, 2.5)), abs(np.percentile(tg, 97.5))) * 1.35 + 0.05
         df, tf = P.perihelia_par(row, N_FULL, (S.SEED + 7, abs(sid) % 2 ** 32, 0), t_full_end, backward=past)
         dl, dg, df = (np.linalg.norm(pl, axis=1) * S.PC_LY, np.linalg.norm(pg, axis=1) * S.PC_LY, df * S.PC_LY)
+        ruwe = None if np.ma.is_masked(r["ruwe"]) or not np.isfinite(float(r["ruwe"])) else float(r["ruwe"])
+        dr = None
+        if str(r["astrometry"]) == "Gaia DR4" and ruwe and ruwe > RUWE_FLAG:
+            dr, tr = P.perihelia_par(row, N_FULL, (S.SEED + 7, abs(sid) % 2 ** 32, 1), t_full_end * 1.5, backward=past,
+                                     astro_inflate=ruwe)
+            dr = dr * S.PC_LY
+            arrays[f"{sid}_d_ruwe"], arrays[f"{sid}_t_ruwe"] = dr, tr
         for key, a in (("d_lin", dl), ("d_gal", dg), ("d_full", df), ("t_lin", tl), ("t_gal", tg), ("t_full", tf)):
             arrays[f"{sid}_{key}"] = a
         rec = {"source_id": sid, "name": clean(r["main_id"]), "dist_pc": round(float(r["dist_pc"]), 3),
@@ -102,25 +114,27 @@ def run(sel, d4, past, tag):
                "rv_kms": round(rv, 3), "rv_err": round(rv_err, 3), "rv_source": str(r["rv_source"]),
                "d_lin_ly": q(dl), "t_lin_Myr": q(tl), "d_gal_ly": q(dg), "t_gal_Myr": q(tg),
                "d_full_ly": q(df), "t_full_Myr": q(tf)}
+        if dr is not None:
+            rec["d_full_ruwe_ly"] = q(dr)
         out.append(rec)
         print(f"  {rec['name']:<28} straight {rec['d_lin_ly']['p50']:6.2f}  potential {rec['d_gal_ly']['p50']:6.2f}  "
               f"all effects {rec['d_full_ly']['p50']:5.2f} [{rec['d_full_ly']['p16']:.2f}, {rec['d_full_ly']['p84']:.2f}] ly"
               f"  at {rec['t_full_Myr']['p50']:+.3f} Myr", flush=True)
     out.sort(key=lambda r: r["d_full_ly"]["p50"])
-    (HERE / f"{tag}_all.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+    (DIR / f"{tag}_all.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
     keep = out[:TOP]
-    (HERE / f"{tag}.json").write_text(json.dumps(keep, indent=2, ensure_ascii=False), encoding="utf-8")
+    (DIR / f"{tag}.json").write_text(json.dumps(keep, indent=2, ensure_ascii=False), encoding="utf-8")
     ids = {str(r["source_id"]) for r in keep}
-    np.savez_compressed(HERE / f"{tag}.npz", **{k: a for k, a in arrays.items() if k.rsplit("_", 2)[0] in ids})
-    np.savez_compressed(HERE / f"{tag}_all.npz", **arrays)     # every candidate, for ../encounters-combined
+    np.savez_compressed(DIR / f"{tag}.npz", **{k: a for k, a in arrays.items() if k.rsplit("_", 2)[0] in ids})
+    np.savez_compressed(DIR / f"{tag}_all.npz", **arrays)     # every candidate, for ../encounters-combined
     print(f"  kept the {len(keep)} closest of {len(out)} by all-effects median")
 
 
 def main():
     S.below_normal_priority()
     t0 = time.time()
-    ranked = Table.read(HERE / "lit_ranked.ecsv")
-    d4 = Table.read(HERE / "lit_dr4_rows.ecsv")
+    ranked = Table.read(DIR / "lit_ranked.ecsv")
+    d4 = Table.read(DIR / "lit_dr4_rows.ecsv")
     ranked = ranked[np.asarray(ranked["d_gal_pc"], float) < CAND_PC]
     tg = np.asarray(ranked["t_gal_Myr"], float)
     print("future")
