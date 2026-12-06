@@ -1,6 +1,6 @@
 """Fetch the full Gaia DR4 gaia_source row for one star from Gaia@AIP.
 
-Token: GAIA_AIP in the environment or ../.env. Pattern borrowed from
+Token: GAIA_AIP in the environment or the repository's .env. Pattern borrowed from
 cepheid-internet/src/stage0_build_targets.py (_aip_query).
 """
 import os, sys
@@ -15,9 +15,12 @@ HERE = Path(__file__).parent
 def token() -> str:
     if os.environ.get("GAIA_AIP"):
         return os.environ["GAIA_AIP"].strip()
-    for line in (HERE.parent / ".env").read_text().splitlines():
-        if line.startswith("GAIA_AIP="):
-            return line.split("=", 1)[1].strip().strip('"').strip("'")
+    for env in (HERE.resolve().parent / ".env", HERE.resolve().parents[1] / ".env"):
+        if not env.exists():
+            continue
+        for line in env.read_text().splitlines():
+            if line.startswith("GAIA_AIP="):
+                return line.split("=", 1)[1].strip().strip('"').strip("'")
     sys.exit("GAIA_AIP not set")
 
 

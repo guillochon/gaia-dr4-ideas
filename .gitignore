@@ -4,12 +4,12 @@
 
 # large, regenerable outputs
 *.npz
-encounters-100pc/dr4_rv_within_100pc.ecsv
-encounters-100pc/perihelia_linear.parquet
+close-encounters/encounters-100pc/dr4_rv_within_100pc.ecsv
+close-encounters/encounters-100pc/perihelia_linear.parquet
 
 # python / tooling
 __pycache__/
 *.pyc
 scix_fulltext/
-encounters-600pc/prefilter_600pc.ecsv
+close-encounters/encounters-600pc/prefilter_600pc.ecsv
 *.log
